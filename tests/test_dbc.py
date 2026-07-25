@@ -164,6 +164,22 @@ def test_long_ecu_name_imports():
     assert name_found is True
 
 
+def test_ecu_attribute_of_undeclared_ecu():
+    dbc = io.BytesIO(textwrap.dedent(u'''\
+    BU_: DeclaredEcu
+    BO_ 1 testFrame1: 1 DeclaredEcu
+     SG_ someSignal: 1|2@0+ (1,0) [0|0] ""  DeclaredEcu
+
+    BA_DEF_ BU_ "someEcuAttribute" STRING ;
+    BA_ "someEcuAttribute" BU_ UndeclaredEcu "someValue";
+    ''').encode('utf-8'))
+
+    matrix = canmatrix.formats.dbc.load(dbc)
+    ecu = matrix.ecu_by_name("UndeclaredEcu")
+    assert ecu is not None
+    assert ecu.attribute("someEcuAttribute") == "someValue"
+
+
 def test_long_envvar_name_imports():
     long_envvar_name = u'A_VERY_LONG_ENVIROMENT_NAME_WHICH_SHOULD_BE_SPLIT_SOMEHOW'
     assert len(long_envvar_name) > 32
